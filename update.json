@@ -1,7 +1,7 @@
 {
-  "version": "1.4.5",
+  "version": "1.4.6",
   "notes": [
-    "Exports keep Chinese and Thai file names when unzipped on Linux. They used to come out as junk characters there; Windows and Mac were not affected."
+    "When Shopee refuses to send the reviews, or a product has nothing to export, the popup now says so instead of showing \"Starting…\" for a second and then going blank."
   ],
   "files": [
     "README.md",

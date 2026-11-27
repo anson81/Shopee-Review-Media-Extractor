@@ -474,8 +474,11 @@
     if (items.length === 0) {
       // Nothing to choose from, so do not make the user dismiss a modal to
       // be told so. The message goes where they are already looking.
-      report({ phase: 'idle', message: 'No media found for this product.' });
-      return { ok: true, empty: true, usedFallback };
+      // The message rides on the result too: runFinished follows straight
+      // after and used to blank it, so the popup showed nothing at all.
+      const message = 'No media found for this product.';
+      report({ phase: 'idle', message });
+      return { ok: true, empty: true, usedFallback, message };
     }
 
     report({ phase: 'choosing', found: items.length, message: 'Waiting for you to choose…' });
@@ -525,7 +528,7 @@
         chrome.runtime.sendMessage({
           type: 'runFinished',
           phase: result?.ok === false ? 'error' : 'idle',
-          message: result?.error || ''
+          message: result?.error || result?.message || ''
         }).catch(() => {});
         sendResponse(result);
       })

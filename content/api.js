@@ -266,6 +266,20 @@
       const json = await fetchJson(url, { fetchImpl });
       const raw = readRatings(json);
 
+      // An empty page with an error code is a REFUSAL, not the end of the
+      // reviews. Shopee answers HTTP 200 with e.g. {"error":90309999,
+      // "data":null} when it will not serve the request (signed out, anti-bot
+      // check). Treating that as "no reviews" ended the run in silence: the
+      // popup said "Starting…" for a second and then nothing at all.
+      if (raw.length === 0 && json && typeof json === 'object' &&
+          Number(json.error) && !(json.data && Array.isArray(json.data.ratings))) {
+        throw new Error(
+          'Shopee would not send the reviews (code ' + json.error + '). ' +
+          'Check you are logged in to Shopee in this browser, reload the ' +
+          'product page, and try again.'
+        );
+      }
+
       if (raw.length === 0) break;
 
       const pageNumber = page + 1;

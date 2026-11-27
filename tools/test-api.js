@@ -194,6 +194,23 @@ console.log('paging');
   check('a product with no reviews returns empty', c.length === 0);
   check('a product with no reviews asks once', none.calls.length === 1);
 
+  // Shopee's refusal is HTTP 200 with an error code and no data. Read as "no
+  // reviews" it ended the run in silence after a second of "Starting…".
+  const refused = async () => ({ ok: true, status: 200,
+    json: async () => ({ error: 90309999, error_msg: null, data: null }) });
+  let refusal = null;
+  try {
+    await A.fetchReviews(Object.assign({}, BASE, { fetchImpl: refused }));
+  } catch (err) { refusal = err; }
+  check('a refusal with an error code throws instead of returning empty',
+    !!refusal && /would not send the reviews/.test(refusal.message) &&
+    refusal.message.indexOf('90309999') !== -1, refusal && refusal.message);
+
+  const okEmpty = async () => ({ ok: true, status: 200,
+    json: async () => ({ error: 0, data: { ratings: [] } }) });
+  const oe = await A.fetchReviews(Object.assign({}, BASE, { fetchImpl: okEmpty }));
+  check('error 0 with an empty list is still just "no reviews"', oe.length === 0);
+
   const capped = stubServer(1000);
   const d = await A.fetchReviews(Object.assign({}, BASE, {
     fetchImpl: capped.fetchImpl, toPage: 3
